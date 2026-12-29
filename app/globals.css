@@ -1,0 +1,150 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: var(--font-barlow), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-barlow-condensed), 'Arial Narrow', sans-serif;
+
+  --color-ink: var(--ink);
+  --color-ink-foreground: var(--ink-foreground);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-border: var(--ink-border);
+  --color-maroon: var(--maroon);
+  --color-maroon-foreground: var(--maroon-foreground);
+
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+
+  --animate-marquee: marquee var(--marquee-duration, 40s) linear infinite;
+  --animate-marquee-reverse: marquee var(--marquee-duration, 40s) linear infinite reverse;
+
+  @keyframes marquee {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+}
+
+/*
+  Palette (5 colours): parade-ground sand, paper, bottle-green ink,
+  crest gold and crest maroon — the last two taken from the academy logo.
+*/
+:root {
+  color-scheme: light;
+  --background: oklch(0.945 0.022 95);
+  --foreground: oklch(0.22 0.03 155);
+  --card: oklch(0.985 0.008 95);
+  --card-foreground: oklch(0.22 0.03 155);
+  --popover: oklch(0.985 0.008 95);
+  --popover-foreground: oklch(0.22 0.03 155);
+  --primary: oklch(0.3 0.05 155);
+  --primary-foreground: oklch(0.96 0.02 95);
+  --secondary: oklch(0.9 0.028 95);
+  --secondary-foreground: oklch(0.22 0.03 155);
+  --muted: oklch(0.9 0.028 95);
+  --muted-foreground: oklch(0.4 0.03 150);
+  --accent: oklch(0.84 0.16 88);
+  --accent-foreground: oklch(0.2 0.03 155);
+  --destructive: oklch(0.42 0.15 25);
+  --border: oklch(0.82 0.03 95);
+  --input: oklch(0.82 0.03 95);
+  --ring: oklch(0.6 0.12 88);
+  --chart-1: oklch(0.84 0.16 88);
+  --chart-2: oklch(0.3 0.05 155);
+  --chart-3: oklch(0.42 0.15 25);
+  --chart-4: oklch(0.4 0.03 150);
+  --chart-5: oklch(0.82 0.03 95);
+  --radius: 0.25rem;
+  --sidebar: oklch(0.985 0.008 95);
+  --sidebar-foreground: oklch(0.22 0.03 155);
+  --sidebar-primary: oklch(0.3 0.05 155);
+  --sidebar-primary-foreground: oklch(0.96 0.02 95);
+  --sidebar-accent: oklch(0.9 0.028 95);
+  --sidebar-accent-foreground: oklch(0.22 0.03 155);
+  --sidebar-border: oklch(0.82 0.03 95);
+  --sidebar-ring: oklch(0.6 0.12 88);
+
+  --ink: oklch(0.19 0.03 155);
+  --ink-foreground: oklch(0.95 0.02 95);
+  --ink-muted: oklch(0.76 0.03 110);
+  --ink-border: oklch(0.95 0.02 95 / 14%);
+  --maroon: oklch(0.42 0.15 25);
+  --maroon-foreground: oklch(0.97 0.01 95);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
+  ::selection {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+}
+
+@utility marquee-mask {
+  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-marquee,
+  .animate-marquee-reverse {
+    animation: none;
+  }
+}
