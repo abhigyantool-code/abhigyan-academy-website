@@ -1,0 +1,8 @@
+{
+  "name": "Abhigyan Academy",
+  "description": "Abhigyan Academy defence career coaching platform for NDA, CDS, AFCAT, SSB GD, SSB BD, Agniveer, and Merchant Navy with eligibility checker, course comparison, progress tracking, and AI consultant.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

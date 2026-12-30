@@ -1,5 +1,6 @@
 import { ArrowUpRight, Phone } from 'lucide-react'
 import Image from 'next/image'
+import Link from 'next/link'
 
 import { courses, navLinks, site } from '@/lib/site'
 
@@ -21,7 +22,7 @@ export function SiteFooter() {
                 <span className="font-display text-3xl font-bold uppercase tracking-wide">
                   {site.name}
                 </span>
-                <span className="pt-1 text-sm tracking-[0.2em] text-ink-muted uppercase">
+                <span className="pt-1 text-sm uppercase tracking-[0.2em] text-ink-muted">
                   {site.tagline}
                 </span>
               </div>
@@ -43,12 +44,12 @@ export function SiteFooter() {
             <ul className="flex flex-col gap-2.5">
               {courses.map((course) => (
                 <li key={course.id}>
-                  <a
-                    href="#courses"
+                  <Link
+                    href="/#courses"
                     className="text-ink-foreground/85 transition-colors hover:text-accent"
                   >
                     {course.name}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -61,14 +62,22 @@ export function SiteFooter() {
             <ul className="flex flex-col gap-2.5">
               {navLinks.map((link) => (
                 <li key={link.href}>
-                  <a
-                    href={link.href}
+                  <Link
+                    href={`/${link.href}`}
                     className="text-ink-foreground/85 transition-colors hover:text-accent"
                   >
                     {link.label}
-                  </a>
+                  </Link>
                 </li>
               ))}
+              <li>
+                <Link
+                  href="/check"
+                  className="text-ink-foreground/85 transition-colors hover:text-accent"
+                >
+                  Eligibility Checker
+                </Link>
+              </li>
             </ul>
           </nav>
 
@@ -103,9 +112,20 @@ export function SiteFooter() {
       </div>
 
       <div className="border-t border-ink-border">
-        <p className="mx-auto max-w-7xl px-5 py-5 text-sm text-ink-muted md:px-8">
-          © {new Date().getFullYear()} {site.name}, Guwahati. Estd. {site.established}.
-        </p>
+        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-5 py-5 text-sm text-ink-muted md:px-8">
+          <p className="max-w-4xl text-xs leading-relaxed text-ink-muted/85">
+            Disclaimer: Abhigyan Academy is a private educational and coaching institute and is{' '}
+            <strong className="font-semibold text-ink-foreground">
+              not associated, affiliated, or endorsed
+            </strong>{' '}
+            by the Indian Army, Indian Air Force, Indian Navy, Coast Guard, or the Ministry of
+            Defence, Government of India. Always verify official recruitment details on the
+            respective government portals before applying.
+          </p>
+          <p>
+            © {new Date().getFullYear()} {site.name}, Guwahati. Estd. {site.established}.
+          </p>
+        </div>
       </div>
     </footer>
   )
@@ -121,12 +141,12 @@ export function MobileActionBar() {
         <Phone aria-hidden="true" className="size-4 text-accent" />
         Call now
       </a>
-      <a
-        href="#enquire"
+      <Link
+        href="/check"
         className="flex h-14 items-center justify-center bg-accent font-display text-base font-bold uppercase tracking-wider text-accent-foreground"
       >
-        Free demo class
-      </a>
+        Check Eligibility
+      </Link>
     </div>
   )
 }

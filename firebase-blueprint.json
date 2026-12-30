@@ -1,0 +1,260 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private student profile, eligibility preferences, and latest eligibility check summary.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Display name of the student."
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 254,
+          "description": "Verified email address of the student."
+        },
+        "dateOfBirth": {
+          "type": "string",
+          "maxLength": 10,
+          "description": "Optional date of birth in YYYY-MM-DD format."
+        },
+        "qualification": {
+          "type": "string",
+          "enum": ["10th", "12th", "12th_pcm", "graduate", "btech", "bsc_nursing", "diploma", ""],
+          "maxLength": 30,
+          "description": "Highest completed or pursuing education level."
+        },
+        "gender": {
+          "type": "string",
+          "enum": ["all", "men", "women", ""],
+          "maxLength": 10,
+          "description": "Gender preference for eligibility filtering."
+        },
+        "preferredForce": {
+          "type": "string",
+          "enum": ["all", "army", "navy", "airforce", "coastguard", "merchant", ""],
+          "maxLength": 20,
+          "description": "Preferred Armed Forces branch."
+        },
+        "lastEligibleSlugs": {
+          "type": "array",
+          "description": "Slugs of eligible courses from the latest check (max 20)."
+        },
+        "lastCheckedAt": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "ISO timestamp of the latest eligibility check."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was last updated."
+        }
+      },
+      "required": ["uid", "fullName", "email", "createdAt", "updatedAt"]
+    },
+    "SavedCourse": {
+      "title": "SavedCourse",
+      "description": "A bookmarked defence course saved by an authenticated user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "courseSlug": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "courseName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "force": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "courseSlug", "courseName", "force", "createdAt"]
+    },
+    "CourseProgress": {
+      "title": "CourseProgress",
+      "description": "Tracks completed preparation milestones for a specific course.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "courseSlug": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "completedSteps": {
+          "type": "array",
+          "description": "List of completed milestone IDs (max 5)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "courseSlug", "completedSteps", "updatedAt"]
+    },
+    "AlertSubscription": {
+      "title": "AlertSubscription",
+      "description": "Public notification alert signup (create-only, PII never readable by clients).",
+      "type": "object",
+      "properties": {
+        "contact": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 254
+        },
+        "contactType": {
+          "type": "string",
+          "enum": ["email", "whatsapp"],
+          "maxLength": 12
+        },
+        "exams": {
+          "type": "array",
+          "description": "Selected exam slugs to receive alerts for (max 10)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["contact", "contactType", "exams", "createdAt"]
+    },
+    "ProInterest": {
+      "title": "ProInterest",
+      "description": "Lead capture for Abhigyan Pro interest (create-only, PII never readable by clients).",
+      "type": "object",
+      "properties": {
+        "contact": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 254
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["contact", "createdAt"]
+    },
+    "EligibilityLead": {
+      "title": "EligibilityLead",
+      "description": "Lead captured when a visitor submits the Eligibility Checker (create-only, PII never readable by clients).",
+      "type": "object",
+      "properties": {
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 254
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[6-9][0-9]{9}$"
+        },
+        "dateOfBirth": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10
+        },
+        "qualification": {
+          "type": "string",
+          "enum": ["10th", "12th", "12th_pcm", "graduate", "btech", "bsc_nursing", "diploma"],
+          "maxLength": 30
+        },
+        "gender": {
+          "type": "string",
+          "enum": ["all", "men", "women"],
+          "maxLength": 10
+        },
+        "preferredForce": {
+          "type": "string",
+          "enum": ["all", "army", "navy", "airforce", "coastguard", "merchant"],
+          "maxLength": 20
+        },
+        "eligibleSlugs": {
+          "type": "array",
+          "description": "Slugs of matched eligible entries (max 20)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["fullName", "email", "phone", "dateOfBirth", "qualification", "gender", "preferredForce", "eligibleSlugs", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and eligibility summary; strictly owner-only."
+    },
+    "/users/{userId}/savedCourses/{courseSlug}": {
+      "schema": { "$ref": "#/entities/SavedCourse" },
+      "description": "Saved/bookmarked courses owned by the user."
+    },
+    "/users/{userId}/progress/{courseSlug}": {
+      "schema": { "$ref": "#/entities/CourseProgress" },
+      "description": "Course milestone progress owned by the user."
+    },
+    "/alertSubscriptions/{subscriptionId}": {
+      "schema": { "$ref": "#/entities/AlertSubscription" },
+      "description": "Create-only alert signup submissions."
+    },
+    "/proInterest/{interestId}": {
+      "schema": { "$ref": "#/entities/ProInterest" },
+      "description": "Create-only Abhigyan Pro interest submissions."
+    },
+    "/eligibilityLeads/{leadId}": {
+      "schema": { "$ref": "#/entities/EligibilityLead" },
+      "description": "Create-only eligibility checker lead submissions."
+    }
+  }
+}

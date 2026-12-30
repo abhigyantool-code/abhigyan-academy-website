@@ -1,0 +1,233 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 1 / Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Shared Primitives
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidSlug(slug) {
+      return slug is string && slug.size() >= 1 && slug.size() <= 64 && slug.matches('^[a-z0-9\\-]+$');
+    }
+
+    function isOwner(userId) {
+      return isVerified() && isValidId(userId) && request.auth.uid == userId;
+    }
+
+    function isValidStepList(steps) {
+      return steps is list
+        && steps.size() <= 5
+        && steps.hasOnly(['aspirant', 'applicant', 'written_cleared', 'ssb_cleared', 'commissioned']);
+    }
+
+    function isValidExamList(exams) {
+      return exams is list
+        && exams.size() >= 1
+        && exams.size() <= 10
+        && exams[0] is string
+        && exams[0].size() <= 40;
+    }
+
+    function isValidSlugList(slugs) {
+      return slugs is list
+        && slugs.size() <= 20
+        && (slugs.size() == 0 || (slugs[0] is string && slugs[0].size() <= 64));
+    }
+
+    // Validation Blueprints (called on BOTH create and update; no existing()/diff() inside)
+    function isValidUserProfile(data, userId) {
+      return data.uid is string
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && data.fullName is string
+        && data.fullName.size() >= 1
+        && data.fullName.size() <= 120
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 254
+        && (!('dateOfBirth' in data) || (data.dateOfBirth is string && data.dateOfBirth.size() <= 10))
+        && (!('qualification' in data) || (data.qualification is string && data.qualification in ['10th', '12th', '12th_pcm', 'graduate', 'btech', 'bsc_nursing', 'diploma', '']))
+        && (!('gender' in data) || (data.gender is string && data.gender in ['all', 'men', 'women', '']))
+        && (!('preferredForce' in data) || (data.preferredForce is string && data.preferredForce in ['all', 'army', 'navy', 'airforce', 'coastguard', 'merchant', '']))
+        && (!('lastEligibleSlugs' in data) || isValidSlugList(data.lastEligibleSlugs))
+        && (!('lastCheckedAt' in data) || (data.lastCheckedAt is string && data.lastCheckedAt.size() <= 40))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSavedCourse(data, userId, courseSlug) {
+      return data.userId is string
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && data.courseSlug is string
+        && data.courseSlug == courseSlug
+        && isValidSlug(data.courseSlug)
+        && data.courseName is string
+        && data.courseName.size() >= 1
+        && data.courseName.size() <= 100
+        && data.force is string
+        && data.force.size() >= 1
+        && data.force.size() <= 60
+        && data.createdAt is timestamp;
+    }
+
+    function isValidCourseProgress(data, userId, courseSlug) {
+      return data.userId is string
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && data.courseSlug is string
+        && data.courseSlug == courseSlug
+        && isValidSlug(data.courseSlug)
+        && isValidStepList(data.completedSteps)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAlertSubscription(data) {
+      return data.contact is string
+        && data.contact.size() >= 5
+        && data.contact.size() <= 254
+        && data.contactType is string
+        && data.contactType in ['email', 'whatsapp']
+        && isValidExamList(data.exams)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidProInterest(data) {
+      return data.contact is string
+        && data.contact.size() >= 5
+        && data.contact.size() <= 254
+        && (!('note' in data) || (data.note is string && data.note.size() <= 300))
+        && data.createdAt is timestamp;
+    }
+
+    function isValidEligibilityLead(data) {
+      return data.fullName is string
+        && data.fullName.size() >= 2
+        && data.fullName.size() <= 120
+        && data.email is string
+        && data.email.size() >= 5
+        && data.email.size() <= 254
+        && data.phone is string
+        && data.phone.matches('^[6-9][0-9]{9}$')
+        && data.dateOfBirth is string
+        && data.dateOfBirth.size() == 10
+        && data.qualification is string
+        && data.qualification in ['10th', '12th', '12th_pcm', 'graduate', 'btech', 'bsc_nursing', 'diploma']
+        && data.gender is string
+        && data.gender in ['all', 'men', 'women']
+        && data.preferredForce is string
+        && data.preferredForce in ['all', 'army', 'navy', 'airforce', 'coastguard', 'merchant']
+        && isValidSlugList(data.eligibleSlugs)
+        && data.createdAt is timestamp;
+    }
+
+    // 1. Private User Profiles (PII isolated to verified owner only)
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && incoming().keys().hasAll(['uid', 'fullName', 'email', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['uid', 'fullName', 'email', 'dateOfBirth', 'qualification', 'gender', 'preferredForce', 'lastEligibleSlugs', 'lastCheckedAt', 'createdAt', 'updatedAt'])
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['dateOfBirth', 'qualification', 'gender', 'preferredForce', 'lastEligibleSlugs', 'lastCheckedAt', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'email', 'updatedAt'])
+        );
+      allow delete: if isOwner(userId);
+
+      // 2. Saved Courses Subcollection (Master Gate via owner uid + path binding)
+      match /savedCourses/{courseSlug} {
+        allow get: if isOwner(userId) && isValidSlug(courseSlug);
+        allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidSlug(courseSlug)
+          && incoming().keys().hasAll(['userId', 'courseSlug', 'courseName', 'force', 'createdAt'])
+          && incoming().keys().hasOnly(['userId', 'courseSlug', 'courseName', 'force', 'createdAt'])
+          && isValidSavedCourse(incoming(), userId, courseSlug)
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidSlug(courseSlug);
+      }
+
+      // 3. Course Progress Subcollection
+      match /progress/{courseSlug} {
+        allow get: if isOwner(userId) && isValidSlug(courseSlug);
+        allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidSlug(courseSlug)
+          && incoming().keys().hasAll(['userId', 'courseSlug', 'completedSteps', 'updatedAt'])
+          && incoming().keys().hasOnly(['userId', 'courseSlug', 'completedSteps', 'updatedAt'])
+          && isValidCourseProgress(incoming(), userId, courseSlug)
+          && incoming().updatedAt == request.time;
+        allow update: if isOwner(userId)
+          && isValidSlug(courseSlug)
+          && isValidCourseProgress(incoming(), userId, courseSlug)
+          && incoming().userId == existing().userId
+          && incoming().courseSlug == existing().courseSlug
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['completedSteps', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidSlug(courseSlug);
+      }
+    }
+
+    // 4. Alert Subscriptions (Create-only public intake; zero read/list/update/delete exposure)
+    match /alertSubscriptions/{subscriptionId} {
+      allow read, update, delete: if false;
+      allow create: if isValidId(subscriptionId)
+        && incoming().keys().hasAll(['contact', 'contactType', 'exams', 'createdAt'])
+        && incoming().keys().hasOnly(['contact', 'contactType', 'exams', 'createdAt'])
+        && isValidAlertSubscription(incoming())
+        && incoming().createdAt == request.time;
+    }
+
+    // 5. Abhigyan Pro Interest Leads (Create-only public intake; zero read/list/update/delete exposure)
+    match /proInterest/{interestId} {
+      allow read, update, delete: if false;
+      allow create: if isValidId(interestId)
+        && incoming().keys().hasAll(['contact', 'createdAt'])
+        && incoming().keys().hasOnly(['contact', 'note', 'createdAt'])
+        && isValidProInterest(incoming())
+        && incoming().createdAt == request.time;
+    }
+
+    // 6. Eligibility Checker Leads (Create-only public intake; zero read/list/update/delete exposure)
+    match /eligibilityLeads/{leadId} {
+      allow read, update, delete: if false;
+      allow create: if isValidId(leadId)
+        && incoming().keys().hasAll(['fullName', 'email', 'phone', 'dateOfBirth', 'qualification', 'gender', 'preferredForce', 'eligibleSlugs', 'createdAt'])
+        && incoming().keys().hasOnly(['fullName', 'email', 'phone', 'dateOfBirth', 'qualification', 'gender', 'preferredForce', 'eligibleSlugs', 'createdAt'])
+        && isValidEligibilityLead(incoming())
+        && incoming().createdAt == request.time;
+    }
+  }
+}
